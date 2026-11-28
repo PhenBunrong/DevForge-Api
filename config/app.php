@@ -1,5 +1,7 @@
 <?php
 
+use Prettus\Repository\Providers\RepositoryServiceProvider;
+
 return [
 
     /*
@@ -103,6 +105,7 @@ return [
         ...array_filter(
             explode(',', (string) env('APP_PREVIOUS_KEYS', ''))
         ),
+        RepositoryServiceProvider::class,
     ],
 
     /*
