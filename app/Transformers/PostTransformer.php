@@ -2,8 +2,8 @@
 
 namespace App\Transformers;
 
-use League\Fractal\TransformerAbstract;
 use App\Models\Post;
+use League\Fractal\TransformerAbstract;
 
 class PostTransformer extends TransformerAbstract
 {
