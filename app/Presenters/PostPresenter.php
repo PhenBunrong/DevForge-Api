@@ -3,22 +3,21 @@
 namespace App\Presenters;
 
 use App\Transformers\PostTransformer;
+use League\Fractal\TransformerAbstract;
 use Prettus\Repository\Presenter\FractalPresenter;
 
 /**
  * Class PostPresenter.
- *
- * @package namespace App\Presenters;
  */
 class PostPresenter extends FractalPresenter
 {
     /**
      * Transformer
      *
-     * @return \League\Fractal\TransformerAbstract
+     * @return TransformerAbstract
      */
     public function getTransformer()
     {
-        return new PostTransformer();
+        return new PostTransformer;
     }
 }

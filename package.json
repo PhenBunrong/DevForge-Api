@@ -1,0 +1,28 @@
+{
+    "name": "devforge-api",
+    "private": true,
+    "scripts": {
+        "prepare": "husky",
+        "lint-staged": "lint-staged",
+        "commitlint": "commitlint"
+    },
+    "commitlint": {
+        "extends": [
+            "@commitlint/config-conventional"
+        ]
+    },
+    "lint-staged": {
+        "!(*.blade).php": [
+            "php -l",
+            "php vendor/bin/pint"
+        ],
+        "*.{js,cjs,mjs,ts,jsx,tsx,css,html,json,md,yml,yaml}": "prettier --write"
+    },
+    "devDependencies": {
+        "@commitlint/cli": "^21.3.0",
+        "@commitlint/config-conventional": "^21.3.0",
+        "husky": "^9.1.7",
+        "lint-staged": "^17.7.0",
+        "prettier": "^3.10.3"
+    }
+}

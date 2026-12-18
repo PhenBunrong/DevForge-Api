@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Repositories\PostRepository;
+use App\Repositories\PostRepositoryEloquent;
 use Illuminate\Support\ServiceProvider;
 
 class RepositoryServiceProvider extends ServiceProvider
@@ -19,7 +21,7 @@ class RepositoryServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->app->bind(\App\Repositories\PostRepository::class, \App\Repositories\PostRepositoryEloquent::class);
-        //:end-bindings:
+        $this->app->bind(PostRepository::class, PostRepositoryEloquent::class);
+        // :end-bindings:
     }
 }
