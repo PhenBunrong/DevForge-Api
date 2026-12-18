@@ -9,8 +9,7 @@ Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
 });
 
 Route::group(['middleware' => ['api', 'auth:sanctum']], function () {
-  Route::apiResource('posts', PostsController::class);
+    Route::apiResource('posts', PostsController::class);
 });
-
 
 require __DIR__.'/auth.php';
