@@ -1,58 +1,122 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# DevForge API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+DevForge is a Laravel 13 JSON API for user authentication and managing posts. It uses Laravel Sanctum for bearer tokens and Prettus repositories for post data access.
 
-## About Laravel
+## Local setup
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+You need PHP 8.4 or later in the 8.x series, Composer 2, MySQL, Git, and Node.js 22.22.1 or later with npm. Enable `pdo_mysql` for the application and `pdo_sqlite` for the test suite.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+1. Clone the repository and enter the project directory.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+    ```sh
+    git clone https://github.com/PhenBunrong/DevForge-Api.git
+    cd DevForge-Api
+    ```
 
-## Learning Laravel
+2. Copy [`.env.example`](.env.example) to `.env` and create an empty local MySQL database. The example uses `dev_forge_db` on `127.0.0.1:3306`. Set `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` to match your local database.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+3. Set `APP_URL` to the address you use for the API. For the local server below, use `http://127.0.0.1:8000`. For Laravel Herd, keep `http://devforge-api.test` if that is your site address. The example file defines `SESSION_DOMAIN` twice. Keep just `SESSION_DOMAIN=null` for the bearer-token examples below.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+4. Run the setup script once on a fresh checkout.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+    ```sh
+    composer setup
+    ```
 
-## Agentic Development
+    This installs PHP and Node dependencies, generates a new application key, runs migrations, and enables Husky. Check your database settings first because the script runs `migrate --force`.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+5. Start the development server, or use your existing Herd site.
 
-```bash
-composer require laravel/boost --dev
+    ```sh
+    php artisan serve
+    ```
 
-php artisan boost:install
+    Open [`/up`](http://127.0.0.1:8000/up) to check that the application is running.
+
+To create a local demo user, run `php artisan db:seed`. [UserSeeder](database/seeders/UserSeeder.php) contains the credentials. Running it again resets that account's password. You can skip seeding if you register your own user below.
+
+## Create your first post
+
+Run these commands in Bash or Git Bash. Adjust `BASE_URL` if you use Herd. Send `Accept: application/json` on every request so the posts controller returns JSON.
+
+### 1. Register a local user
+
+```sh
+BASE_URL=http://127.0.0.1:8000
+
+curl -i "$BASE_URL/api/register" \
+    -H 'Accept: application/json' \
+    -H 'Content-Type: application/json' \
+    -d '{"name":"Alex","email":"alex@example.com","password":"local-demo-2026","password_confirmation":"local-demo-2026"}'
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Registration returns `204 No Content`. If this email is already registered, continue with login.
 
-## Contributing
+### 2. Get a bearer token
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```sh
+curl "$BASE_URL/api/login" \
+    -H 'Accept: application/json' \
+    -H 'Content-Type: application/json' \
+    -d '{"email":"alex@example.com","password":"local-demo-2026"}'
+```
 
-## Code of Conduct
+The response contains `token`, `token_type`, and `user`. Copy the value of `token` into the next command in place of `<token>`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3. Create and list posts
 
-## Security Vulnerabilities
+```sh
+TOKEN='<token>'
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+curl "$BASE_URL/api/posts" \
+    -H 'Accept: application/json' \
+    -H "Authorization: Bearer $TOKEN" \
+    -H 'Content-Type: application/json' \
+    -d '{"title":"First post","slug":"first-post","content":"Hello from DevForge."}'
+
+curl "$BASE_URL/api/posts" \
+    -H 'Accept: application/json' \
+    -H "Authorization: Bearer $TOKEN"
+```
+
+The create response includes the new post under `data`. Use `data.id` for `{post}` in the routes below. The [posts table](database/migrations/2026_11_28_154111_create_posts_table.php) requires `title`, a unique `slug`, and `content`. The `status` defaults to `draft` and also accepts `published`. Both `thumbnail` and `published_at` are optional.
+
+## API routes
+
+| Method     | Path                                   | Access                 | Action                                |
+| ---------- | -------------------------------------- | ---------------------- | ------------------------------------- |
+| POST       | `/api/register`                        | Guest                  | Create an account                     |
+| POST       | `/api/login`                           | Guest                  | Issue a bearer token                  |
+| POST       | `/api/forgot-password`                 | Guest                  | Request a password reset link         |
+| POST       | `/api/reset-password`                  | Guest                  | Set a new password with a reset token |
+| GET        | `/api/user`                            | Sanctum                | Get the current user                  |
+| GET        | `/api/posts`                           | Sanctum                | List posts                            |
+| POST       | `/api/posts`                           | Sanctum                | Create a post                         |
+| GET        | `/api/posts/{post}`                    | Sanctum                | Get a post by ID                      |
+| PUT, PATCH | `/api/posts/{post}`                    | Sanctum                | Update a post                         |
+| DELETE     | `/api/posts/{post}`                    | Sanctum                | Delete a post                         |
+| POST       | `/api/logout`                          | Session                | Revoke all of the user's API tokens   |
+| POST       | `/api/email/verification-notification` | Session                | Request a verification email          |
+| GET        | `/api/verify-email/{id}/{hash}`        | Session and signed URL | Verify an email address               |
+
+[User and post routes](routes/api.php) use `auth:sanctum`. Logout and email verification in [the authentication routes](routes/auth.php) use the default `auth` middleware. With the default `web` guard, a bearer token alone returns `401` on logout.
+
+For a browser client, set `FRONTEND_URL` to the exact frontend origin allowed by [CORS](config/cors.php). For cookie authentication, list frontend hosts with ports in `SANCTUM_STATEFUL_DOMAINS` without the URL scheme. The example mailer logs outgoing messages, so check `storage/logs` for local password reset links.
+
+## Development
+
+| Command                                | Purpose                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------ |
+| `php artisan route:list --path=api -v` | Inspect API routes and middleware                                        |
+| `composer test`                        | Clear cached configuration and run the Pest suite using in-memory SQLite |
+| `php vendor/bin/pint`                  | Format PHP across the project with the [Laravel preset](pint.json)       |
+| `npm run lint-staged`                  | Run the pre-commit checks manually on staged files                       |
+| `npm run prepare`                      | Enable Husky after a standalone `npm ci` or `npm install`                |
+
+The [pre-commit hook](.husky/pre-commit) runs PHP syntax checks and Laravel Pint on staged PHP files, excluding Blade templates. Prettier formats supported staged files using [EditorConfig](.editorconfig). lint-staged adds formatting fixes to the commit and preserves unstaged edits.
+
+The [commit message hook](.husky/commit-msg) uses Commitlint with Conventional Commits. For example, `feat(posts): add post filtering` and `fix(auth): handle expired tokens` are valid messages.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+[MIT](https://opensource.org/licenses/MIT)
