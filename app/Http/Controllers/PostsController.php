@@ -9,9 +9,6 @@ use App\Validators\PostValidator;
 use Prettus\Validator\Contracts\ValidatorInterface;
 use Prettus\Validator\Exceptions\ValidatorException;
 
-/**
- * Class PostsController.
- */
 class PostsController extends Controller
 {
     /**
@@ -24,27 +21,18 @@ class PostsController extends Controller
      */
     protected $validator;
 
-    /**
-     * PostsController constructor.
-     */
     public function __construct(PostRepository $repository, PostValidator $validator)
     {
         $this->repository = $repository;
         $this->validator = $validator;
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         $this->repository->pushCriteria(app('Prettus\Repository\Criteria\RequestCriteria'));
         $posts = $this->repository->all();
 
         if (request()->wantsJson()) {
-
             return response()->json([
                 'data' => $posts,
             ]);
@@ -54,11 +42,6 @@ class PostsController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
-     *
-     * @return \Illuminate\Http\Response
-     *
      * @throws ValidatorException
      */
     public function store(PostCreateRequest $request)
@@ -92,12 +75,6 @@ class PostsController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
         $post = $this->repository->find($id);
@@ -112,12 +89,6 @@ class PostsController extends Controller
         return view('posts.show', compact('post'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         $post = $this->repository->find($id);
@@ -126,11 +97,6 @@ class PostsController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
-     *
-     * @param  string  $id
-     * @return Response
-     *
      * @throws ValidatorException
      */
     public function update(PostUpdateRequest $request, $id)
@@ -166,12 +132,6 @@ class PostsController extends Controller
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
         $deleted = $this->repository->delete($id);
